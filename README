@@ -1,0 +1,310 @@
+# CS611-Assignment 3
+## Legends: Monsters and Heroes
+---------------------------------------------------------------------------
+- Name: Mofolaoluwarera Oladipo
+- Email: foladipo@bu.edu
+- Student ID: U13203597
+
+## Files
+---------------------------------------------------------------------------
+
+Main.java: Entry point for the game. Creates and starts a Game instance.
+
+Game.java:  Manages startup, the main game loop, hero selection, world navigation,
+ battle triggering, market access, and level transitions.
+
+LivingEntity.java: Abstract base class for all living entities. Implements the Combatant interface.
+
+Hero.java: Abstract class extending LivingEntity. Adds hero-specific
+fields: MP, strength, dexterity, agility, gold, exp, equipped weapon,
+equipped armor, and inventory. Handles leveling up and dodge calculation.
+
+Warrior.java: Extends Hero. Favored in strength and agility.
+
+Sorcerer.java: Extends Hero. Favored in dexterity and agility.
+High dexterity grants more spell uses.
+
+Paladin.java: Extends Hero. Favored in strength and dexterity.
+
+Monster.java: Abstract class extending LivingEntity. Adds monster-specific
+fields: baseDamage, defense, and dodgeChance. Handles monster attacks
+and dodge calculation.
+
+Dragon.java: Extends Monster. Favored in base damage.
+
+Exoskeleton.java: Extends Monster. Favored in defense.
+
+Spirit.java: Extends Monster. Favored in dodge chance.
+
+BossMonster.java: Extends Monster. Represents a level boss with doubled
+damage, doubled defense, and tripled HP.
+
+Combatant.java: Interface implemented by LivingEntity. Defines shared
+battle behaviors: takeDamage, dodge, isAlive, getName, getLevel.
+
+Item.java: Abstract base class for all items. Holds name, price, level,
+usesRemaining, and maxUses. 
+
+Weapon.java: Extends Item. Has damage and handsRequired fields.
+Used by heroes to attack monsters in battle.
+
+Armor.java: Extends Item. Has damageReduction field. Reduces incoming
+damage when equipped by a hero.
+
+Potion.java: Extends Item. Single-use item that increases one or more
+hero attributes by an effect amount.
+
+Spell.java: Abstract class extending Item. Has damage, manaCost, and
+lingeringAttribute fields. Uses scale with caster dexterity.
+
+FireSpell.java: Extends Spell. Reduces target monster's defense.
+
+IceSpell.java: Extends Spell. Reduces target monster's base damage.
+
+LightningSpell.java: Extends Spell. Reduces target monster's dodge chance.
+
+Attribute.java: Enum representing modifiable attributes.
+
+Inventory.java: Manages a hero's collection of items. Handles adding,
+removing, using, and filtering items by type.
+
+Party.java: Represents the group of heroes moving through the world.
+Tracks position on the grid and party composition (max 3 heroes).
+
+Battle.java: Manages turn-based combat between the party and a group
+of monsters. 
+
+World.java: Represents the game world as a square grid of spaces.
+Generates the grid with 20% inaccessible, 30% market, 50% common spaces.
+Uses BFS to guarantee the boss corner is always reachable from spawn.
+
+Space.java: Abstract base class for all grid spaces. Holds row and col.
+
+CommonSpace.java: Extends Space. Battles can occur here.
+
+MarketSpace.java: Extends Space. Contains a Market instance.
+
+InaccessibleSpace.java: Extends Space. Cannot be entered by heroes.
+
+Market.java: Represents a market where heroes buy and sell items.
+Potions are always stocked. Other items are a random subset.
+Items are filtered and sorted by hero level.
+
+Level.java: Wraps a World with a level number and boss monster.
+Tracks whether the boss has been defeated.
+
+DataLoader.java: Static utility class. Reads all data files from the
+resources/ folder and returns typed lists of heroes, monsters, and items.
+
+Color.java: Utility class holding  color codes and helper methods
+for colored terminal output.
+
+## Notes
+---------------------------------------------------------------------------
+
+1. **OO Hierarchy**: LivingEntity serves as the shared base for Hero and
+Monster, while the Combatant interface allows Battle to operate on either
+without knowing the concrete type. This keeps Battle fully decoupled from
+hero and monster implementations.
+
+2. **Level System**: The game consists of 3 levels with increasing world
+sizes (8x8, 10x10, 12x12). Each level has a boss at the bottom-right
+corner guaranteed reachable via BFS. Heroes carry over between levels
+with their full stats and inventory.
+
+3. **Dynamic Spell Uses**: Spell uses are scaled to the casting hero's
+dexterity at purchase time (3 + dexterity/100), allowing high-dexterity
+Sorcerers to rely entirely on spells without needing weapons.
+
+4. **Market Design**: Each market randomly stocks weapons, armor, and
+spells but always carries the full potion catalogue. Items are filtered
+by hero level and sorted ascending so progression feels natural.
+
+5. **Escape Mechanic**: Heroes can attempt to flee battle. Success
+requires the sum of party agility to exceed the sum of monster dodge
+chances, plus a 50% random roll. This makes escape meaningful but
+never guaranteed.
+
+6. **Fresh Monster Spawning**: Monsters are reloaded from data files
+on each battle to prevent lingering spell effects (reduced damage,
+defense, dodge) from carrying over between encounters.
+
+## How to Compile and Run
+---------------------------------------------------------------------------
+
+
+On Mac/Linux/Git Bash:
+```
+javac -encoding UTF-8 -d out $(find src -name "*.java") Main.java
+java -cp out Main
+```
+
+On Windows (PowerShell):
+```
+javac -encoding UTF-8 -d out (Get-ChildItem -Recurse -Filter *.java src | Select-Object -ExpandProperty FullName) Main.java
+java -cp out Main
+```
+
+## Input/Output Example
+---------------------------------------------------------------------------
+
+========================================
+   LEGENDS: MONSTERS AND HEROES
+========================================
+Welcome, brave adventurer!
+Defeat monsters, level up, and survive.
+
+How many heroes in your party? (1-3)
+2
+
+Choose a class for hero 1:
+1. Warrior  2. Sorcerer  3. Paladin
+1
+
+Available heroes:
+1. Gaerdal_Ironhand | STR: 700.0 | DEX: 600.0 | AGI: 500.0 | MP: 100.0 | Gold: 1854.0
+2. Sehanine_Monnbow | STR: 700.0 | DEX: 500.0 | AGI: 800.0 | MP: 600.0 | Gold: 3000.0
+3. Muamman_Duathall | STR: 900.0 | DEX: 750.0 | AGI: 500.0 | MP: 300.0 | Gold: 3046.0
+Choose your hero:
+1
+Gaerdal_Ironhand joined the party!
+
+Choose a class for hero 2:
+1. Warrior  2. Sorcerer  3. Paladin
+2
+
+Available heroes:
+1. Reign_Havoc | STR: 800.0 | DEX: 800.0 | AGI: 800.0 | MP: 800.0 | Gold: 3000.0
+2. Skye_Soar   | STR: 700.0 | DEX: 500.0 | AGI: 400.0 | MP: 1000.0 | Gold: 3000.0
+Choose your hero:
+1
+Reign_Havoc joined the party!
+
+=== LEVEL 1 ===
+Defeat the boss at the bottom-right corner to advance!
+
+[H] $  .  .  .  $  .  .
+ .  X  .  $  .  .  X  .
+ .  .  $  .  .  .  .  .
+ $  .  .  .  X  .  $  .
+ .  .  .  $  .  .  .  .
+ X  .  $  .  .  X  .  .
+ .  $  .  .  .  .  $  .
+ .  .  .  .  .  .  .  B
+
+Enter command: d
+You are on a market space. Press M to enter the market.
+
+Enter command: m
+
+Which hero enters the market?
+1. Gaerdal_Ironhand | Gold: 1854.0 | Level: 1
+2. Reign_Havoc      | Gold: 3000.0 | Level: 1
+1
+
+=== MARKET ===
+1. Buy  2. Sell  3. Repair  4. Leave
+1
+
+What category?
+1. Weapons  2. Armor  3. Potions  4. Spells  0. Back
+1
+
+Available items:
+1. Sword  | Price: 500 | Level: 1 | Uses: 20
+2. Dagger | Price: 200 | Level: 1 | Uses: 20
+
+Choose item to buy (0 to cancel):
+1
+
+Sword: A weapon dealing 800.0 base damage, requires 1 hand(s).
+Price: 500 gold. Buy? (y/n)
+y
+Gaerdal_Ironhand bought Sword!
+Buy another Sword? (y/n)
+n
+
+=== MARKET ===
+1. Buy  2. Sell  3. Repair  4. Leave
+1
+
+What category?
+1. Weapons  2. Armor  3. Potions  4. Spells  0. Back
+3
+
+Available items:
+1. Healing_Potion  | Price: 250 | Level: 1 | Uses: 1
+2. Strength_Potion | Price: 200 | Level: 1 | Uses: 1
+
+Choose item to buy (0 to cancel):
+1
+
+Healing_Potion: A potion that increases [HP] by 100.0.
+Price: 250 gold. Buy? (y/n)
+y
+Gaerdal_Ironhand bought Healing_Potion!
+Buy another Healing_Potion? (y/n)
+n
+
+=== MARKET ===
+1. Buy  2. Sell  3. Repair  4. Leave
+4
+
+Enter command: s
+
+A wild battle begins!
+
+=== BATTLE BEGINS ===
+=== Heroes ===
+Gaerdal_Ironhand | HP: 100.0 | MP: 100.0 | Weapon: Sword | Armor: None
+Reign_Havoc      | HP: 100.0 | MP: 800.0 | Weapon: None  | Armor: None
+
+=== Monsters ===
+Blinky | HP: 100.0 | Damage: 30.0 | Defense: 100.0 | Dodge: 55%
+
+--- Heroes' Turn ---
+
+Gaerdal_Ironhand's turn:
+1. Attack  2. Cast Spell  3. Use Potion  4. Equip Item  5. Show Info  6. Run Away
+4
+Equip: 1. Weapon  2. Armor
+1
+Choose a weapon:
+1. Sword | Damage: 800.0 | Hands: 1
+1
+Gaerdal_Ironhand equipped Sword!
+
+Reign_Havoc's turn:
+1. Attack  2. Cast Spell  3. Use Potion  4. Equip Item  5. Show Info  6. Run Away
+2
+Choose a spell:
+1. Ice_Blade        | Damage: 450.0 | Mana Cost: 100 | Uses: 8
+2. Lightning_Dagger | Damage: 500.0 | Mana Cost: 150 | Uses: 8
+1
+Choose a target:
+1. Blinky | HP: 100.0 | Level: 1
+1
+Ice_Blade reduced Blinky's damage by 3.0!
+Reign_Havoc cast Ice_Blade on Blinky for 49.0 damage!
+
+--- Monsters' Turn ---
+Blinky attacked Gaerdal_Ironhand for 8.1 damage!
+
+--- End of Round ---
+Gaerdal_Ironhand regenerated HP and MP.
+Reign_Havoc regenerated HP and MP.
+
+--- Heroes' Turn ---
+
+Gaerdal_Ironhand's turn:
+1. Attack  2. Cast Spell  3. Use Potion  4. Equip Item  5. Show Info  6. Run Away
+1
+Choose a target:
+1. Blinky | HP: 51.0 | Level: 1
+1
+Gaerdal_Ironhand attacked Blinky for 75.0 damage!
+Blinky has been defeated!
+
+=== HEROES WIN! ===
+Gaerdal_Ironhand gained 4 experience!
+Reign_Havoc gained 4 experience!
