@@ -9,7 +9,7 @@ package Valor.src.world;
 public class CommonSpace extends Space {
 
     public CommonSpace(int row, int col) {
-        super(row, col);
+        super(row, col, 'P');
     }
 
     @Override

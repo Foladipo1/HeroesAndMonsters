@@ -21,7 +21,7 @@ public class Level {
         this.levelNumber = levelNumber;
         this.worldSize = worldSize;
         this.boss = boss;
-        this.world = new Valor.src.world.World(worldSize);
+        this.world = new Valor.src.world.World();
         this.bossDefeated = false;
     }
 

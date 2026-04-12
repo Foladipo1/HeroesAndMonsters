@@ -13,22 +13,25 @@ import java.util.*;
  */
 public class DataLoader {
 
-    private static final String RESOURCE_PATH = "Valor/resources/";
+    private static final String[] RESOURCE_PATHS = {"resources/", "Valor/resources/"};
 
     private static List<String[]> readFile(String filename) {
         List<String[]> data = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new FileReader(RESOURCE_PATH + filename))) {
-            br.readLine(); // skip header
-            String line;
-            while ((line = br.readLine()) != null) {
-                line = line.trim();
-                if (!line.isEmpty()) {
-                    data.add(line.split("\\s+"));
+        for (String base : RESOURCE_PATHS) {
+            try (BufferedReader br = new BufferedReader(new FileReader(base + filename))) {
+                br.readLine();
+                String line;
+                while ((line = br.readLine()) != null) {
+                    line = line.trim();
+                    if (!line.isEmpty()) {
+                        data.add(line.split("\\s+"));
+                    }
                 }
+                return data;
+            } catch (IOException ignored) {
             }
-        } catch (IOException e) {
-            System.out.println("Error loading file: " + filename);
         }
+        System.out.println("Error loading file: " + filename);
         return data;
     }
 

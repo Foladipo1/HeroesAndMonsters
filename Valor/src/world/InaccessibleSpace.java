@@ -9,7 +9,7 @@ package Valor.src.world;
 public class InaccessibleSpace extends Space {
 
     public InaccessibleSpace(int row, int col) {
-        super(row, col);
+        super(row, col, 'X');
     }
 
     @Override

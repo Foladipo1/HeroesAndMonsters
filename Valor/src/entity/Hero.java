@@ -16,6 +16,7 @@ import java.util.List;
 public abstract class Hero extends LivingEntity {
 
     protected double mp;
+    protected double maxMp;
     protected double strength;
     protected double dexterity;
     protected double agility;
@@ -30,6 +31,7 @@ public abstract class Hero extends LivingEntity {
                 double dexterity, double agility, double gold, int exp, List<Item> startingItems) {
         super(name, level * 100, level);
         this.mp = mp;
+        this.maxMp = mp;
         this.strength = strength;
         this.dexterity = dexterity;
         this.agility = agility;
@@ -64,7 +66,8 @@ public abstract class Hero extends LivingEntity {
             exp -= level * 10;
             level++;
             hp = level * 100;
-            mp = mp * 1.1;
+            maxMp = maxMp * 1.1;
+            mp = maxMp;
             strength *= 1.05;
             dexterity *= 1.05;
             agility *= 1.05;
@@ -94,14 +97,20 @@ public abstract class Hero extends LivingEntity {
     }
 
     public double getMp() { return mp; }
+    public double getMaxMp() { return maxMp; }
     public double getStrength() { return strength; }
     public double getDexterity() { return dexterity; }
     public double getAgility() { return agility; }
     public double getGold() { return gold; }
     public int getExp() { return exp; }
     public void setGold(double gold) { this.gold = gold; }
+    public void setMp(double mp) { this.mp = Math.max(0, Math.min(mp, maxMp)); }
     public void addExp(int exp) { this.exp += exp; }
     public Weapon getEquippedWeapon() { return equippedWeapon; }
     public Armor getEquippedArmor() { return equippedArmor; }
     public Inventory getInventory() { return inventory; }
+
+    public void clearBrokenWeapon() {
+        this.equippedWeapon = null;
+    }
 }

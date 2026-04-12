@@ -11,12 +11,17 @@ public class MarketSpace extends Space {
     private Market market;
 
     public MarketSpace(int row, int col) {
-        super(row, col);
+        super(row, col, 'M');
         this.market = new Market();
     }
 
     @Override
     public boolean canEnter() {
+        return true;
+    }
+
+    @Override
+    public boolean isMarket() {
         return true;
     }
 
