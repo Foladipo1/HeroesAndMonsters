@@ -316,7 +316,7 @@ public class Game {
     }
 
     private void printHeroActions() {
-        System.out.println("1.Move 2.Attack 3.Cast Spell 4.Use Potion 5.Equip 6.Teleport 7.Recall 8.Remove Obstacle 9.Pass 10.Help");
+        System.out.println("1.Move 2.Attack 3.Cast Spell 4.Use Potion 5.Equip 6.Teleport 7.Recall 8.Remove Obstacle 9.Pass 10.Help 11.Quit");
     }
 
     private void quitGame() {
